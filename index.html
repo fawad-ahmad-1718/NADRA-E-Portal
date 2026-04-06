@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NADRA e-Portal | Identity Verification</title>
+ 
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+ 
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap');
+</style>
+
+  <style>
+    :root {
+      --nadra-green:   #00c853;
+      --nadra-teal:    #00897b;
+      --nadra-dark:    #0a0f1e;
+      --nadra-panel:   #0d1a2e;
+      --nadra-border:  #1a3a5c;
+      --nadra-accent:  #00e5ff;
+      --nadra-muted:   #4a6fa5;
+      --nadra-text:    #c8dff5;
+    }
+ 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    body {
+      background-color: var(--nadra-dark);
+      font-family: 'Exo 2', sans-serif;
+      color: var(--nadra-text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+ 
+    /* ── Animated grid background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridDrift 20s linear infinite;
+      pointer-events: none;
+    }
+ 
+    @keyframes gridDrift {
+      0%   { background-position: 0 0; }
+      100% { background-position: 40px 40px; }
+    }
+ 
+    /* ── Glow orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: .18;
+      pointer-events: none;
+    }
+    .orb-1 { width:480px; height:480px; background:#00c853; top:-120px; left:-140px; }
+    .orb-2 { width:360px; height:360px; background:#00e5ff; bottom:-80px; right:-100px; }
+ 
+    /* ── Card wrapper ── */
+    .portal-card {
+      position: relative;
+      z-index: 10;
+      background: var(--nadra-panel);
+      border: 1px solid var(--nadra-border);
+      border-radius: 16px;
+      padding: 48px 44px 44px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow:
+        0 0 0 1px rgba(0,229,255,.08),
+        0 32px 80px rgba(0,0,0,.6),
+        inset 0 1px 0 rgba(255,255,255,.05);
+      animation: cardIn .7s cubic-bezier(.22,1,.36,1) both;
+    }
+ 
+    @keyframes cardIn {
+      from { opacity:0; transform:translateY(28px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+ 
+    /* ── Top scanner bar ── */
+    .scan-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: 16px 16px 0 0;
+      background: linear-gradient(90deg, transparent, var(--nadra-accent), var(--nadra-green), transparent);
+      background-size: 200% 100%;
+      animation: scanMove 2.5s linear infinite;
+    }
+    @keyframes scanMove {
+      0%   { background-position: -100% 0; }
+      100% { background-position: 200% 0; }
+    }
+ 
+    /* ── Logo / Header ── */
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+ 
+    .logo-emblem {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--nadra-teal), var(--nadra-green));
+      display: grid;
+      place-items: center;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #fff;
+      letter-spacing: 1px;
+      box-shadow: 0 0 20px rgba(0,200,83,.35);
+      flex-shrink: 0;
+    }
+ 
+    .logo-text h1 {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: 2px;
+      color: #fff;
+      line-height: 1.1;
+    }
+ 
+    .logo-text p {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .68rem;
+      color: var(--nadra-accent);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+ 
+    /* ── Divider ── */
+    .section-divider {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--nadra-border), transparent);
+      margin: 0 0 28px;
+    }
+ 
+    /* ── Status badge ── */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .72rem;
+      color: var(--nadra-green);
+      letter-spacing: 1px;
+      margin-bottom: 22px;
+      padding: 6px 12px;
+      background: rgba(0,200,83,.08);
+      border: 1px solid rgba(0,200,83,.22);
+      border-radius: 20px;
+    }
+ 
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--nadra-green);
+      box-shadow: 0 0 8px var(--nadra-green);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+ 
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:.5; transform:scale(.7); }
+    }
+ 
+    /* ── Form labels ── */
+    .form-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--nadra-muted);
+      margin-bottom: 8px;
+    }
+ 
+    /* ── Inputs ── */
+    .form-control {
+      background: rgba(255,255,255,.03) !important;
+      border: 1px solid var(--nadra-border) !important;
+      border-radius: 8px !important;
+      color: #e8f4fd !important;
+      font-family: 'Exo 2', sans-serif;
+      font-size: .95rem;
+      padding: 12px 16px !important;
+      transition: border-color .25s, box-shadow .25s;
+    }
+ 
+    .form-control::placeholder { color: rgba(255,255,255,.2) !important; }
+ 
+    .form-control:focus {
+      border-color: var(--nadra-accent) !important;
+      box-shadow: 0 0 0 3px rgba(0,229,255,.12) !important;
+      background: rgba(0,229,255,.04) !important;
+      outline: none;
+    }
+ 
+    /* number spinner hide */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; }
+    input[type=number] { -moz-appearance:textfield; }
+ 
+    /* ── Input icon wrapper ── */
+    .input-icon-wrap { position: relative; }
+    .input-icon-wrap .fi {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: .85rem;
+      color: var(--nadra-muted);
+      pointer-events: none;
+    }
+ 
+    /* ── Submit button ── */
+    .btn-verify {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--nadra-teal) 0%, var(--nadra-green) 100%);
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 4px 24px rgba(0,200,83,.3);
+      margin-top: 8px;
+    }
+ 
+    .btn-verify::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.15), transparent);
+      opacity: 0;
+      transition: opacity .25s;
+    }
+ 
+    .btn-verify:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,200,83,.45);
+    }
+ 
+    .btn-verify:hover::after { opacity: 1; }
+    .btn-verify:active { transform: translateY(0); }
+ 
+    /* ── Footer note ── */
+    .footer-note {
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .65rem;
+      color: var(--nadra-muted);
+      letter-spacing: 1px;
+      margin-top: 24px;
+      opacity: .7;
+    }
+ 
+    /* ── Field annotation (the "connection" callout) ── */
+    .field-note {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: .63rem;
+      color: var(--nadra-accent);
+      opacity: .7;
+      margin-top: 5px;
+      letter-spacing: .5px;
+    }
+  </style>
+</head>
+<body>
+ 
+  <!-- Ambient orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+ 
+  <div class="portal-card">
+    <div class="scan-bar"></div>
+ 
+    <!-- Logo -->
+    <div class="logo-row">
+      <div class="logo-emblem">NADRA</div>
+      <div class="logo-text">
+        <h1>e-Portal</h1>
+        <p>Citizen Identity Verification System</p>
+      </div>
+    </div>
+ 
+    <hr class="section-divider"/>
+ 
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      GATE ACTIVE · AWAITING INPUT
+    </div>
+ 
+    <!--
+      ACTION="verify.php"  →  sends data to File 2
+      METHOD="post"        →  uses $_POST superglobal in PHP
+    -->
+    <form action="verify.php" method="post" novalidate>
+ 
+      <!-- Full Name -->
+      <div class="mb-4">
+        <label for="full_name" class="form-label">Full Name</label>
+        <div class="input-icon-wrap">
+          <!--
+            name="full_name"
+            PHP catches this as:  $_POST['full_name']
+          -->
+          <input
+            type="text"
+            class="form-control"
+            id="full_name"
+            name="full_name"
+            placeholder="Enter your full legal name"
+            required
+          />
+        </div>
+        <div class="field-note">→ PHP key: $_POST['full_name']</div>
+      </div>
+ 
+      <!-- Birth Year -->
+      <div class="mb-4">
+        <label for="birth_year" class="form-label">Birth Year</label>
+        <div class="input-icon-wrap">
+          <!--
+            name="birth_year"
+            PHP catches this as:  $_POST['birth_year']
+            Misspelling BREAKS the connection!
+          -->
+          <input
+            type="number"
+            class="form-control"
+            id="birth_year"
+            name="birth_year"
+            placeholder="e.g. 2001"
+            min="1900"
+            max="2026"
+            required
+          />
+        </div>
+        <div class="field-note">→ PHP key: $_POST['birth_year']</div>
+      </div>
+ 
+      <button type="submit" class="btn-verify">
+        ⟶ &nbsp;Initiate Verification
+      </button>
+ 
+    </form>
+ 
+    <p class="footer-note">
+      NADRA · NATIONAL DATABASE &amp; REGISTRATION AUTHORITY<br/>
+      DATA PROTECTED UNDER PECA 2016 · SECURE SESSION
+    </p>
+  </div>
+ 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
